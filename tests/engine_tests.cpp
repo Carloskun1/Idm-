@@ -905,6 +905,56 @@ static void testDiagAndPauseImmediate()
     endTest("diag/pausa");
 }
 
+static void testPlatformStartupHelpers()
+{
+    std::printf("[test] arranque seguro (directorios y modulos)\n");
+    g_testFails = 0;
+
+    std::string base = joinPath(g_env.workDir, "startup_helpers");
+    ensureDir(base);
+
+    std::string nested = joinPath(base, "a/b/c");
+    CHECK(ensureDir(nested));
+    CHECK(fileExists(nested));
+    CHECK(dirWritable(nested));
+
+    std::string blocker = joinPath(base, "archivo");
+    std::FILE* f = std::fopen(blocker.c_str(), "wb");
+    CHECK(f != nullptr);
+    if (f != nullptr) {
+        std::fputs("x", f);
+        std::fclose(f);
+    }
+    std::string blocked = joinPath(blocker, "sub");
+    CHECK(!ensureDir(blocked));
+    CHECK(!dirWritable(blocked));
+
+    std::string e;
+    std::string picked = pickWritableDir(nested, joinPath(base, "fallback"), e);
+    CHECK(picked == nested);
+    CHECK(e.empty());
+    CHECK(fileExists(picked));
+
+    std::string fb = joinPath(base, "fallback");
+    picked = pickWritableDir(blocked, fb, e);
+    CHECK(picked == fb);
+    CHECK(!e.empty());
+    CHECK(dirWritable(fb));
+
+    picked = pickWritableDir(blocked, blocked, e);
+    CHECK(picked.empty());
+    CHECK(!e.empty());
+
+    CHECK(!fallbackDataDir().empty());
+    e = "previo";
+    CHECK(prepareVideoSubsystem(e));
+    CHECK(e.empty());
+    removeFile(blocker);
+
+    if (g_testFails == 0)
+        std::printf("  OK\n");
+}
+
 int main()
 {
     const char* work = std::getenv("TEST_WORK_DIR");
@@ -934,6 +984,7 @@ int main()
     testTls();
     testFileManagerAndStorage();
     testDiagAndPauseImmediate();
+    testPlatformStartupHelpers();
 
     httpGlobalShutdown();
     std::printf("\nRESULTADO: %d comprobaciones, %d fallos\n", g_checks, g_fails);

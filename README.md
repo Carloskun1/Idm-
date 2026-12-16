@@ -3,7 +3,7 @@
 Port/adaptacion homebrew de 1DM+ para PlayStation 4.
 Desarrollador y creditos: **DCM**.
 
-Estado actual: **Fases 7, 8 y 9** - CI con artefacto PKG, diagnostico para PS4 y correcciones/optimizacion (version 0.90).
+Estado actual: **Fases 7, 8 y 9** - CI con artefacto PKG, diagnostico para PS4 y correcciones/optimizacion (version 0.92: arranque seguro, carga de modulos del sistema y respaldo `/temp0`).
 
 Reconstruccion propia en C/C++ basada en la funcionalidad documentada del APK de referencia. No incluye codigo, parches ni recursos graficos del APK MOD original.
 
@@ -84,7 +84,7 @@ No se ha podido ejecutar en una consola fisica desde este entorno; este es el pr
 1. Consola con GoldHEN/HEN y homebrew habilitado.
 2. Copiar `dist/DCM1DM-Fase9.pkg` por USB e instalarlo desde el instalador de paquetes del HEN.
 3. Abrir **DCM 1DM+**: debe mostrarse la UI a 1920x1080 y en Inicio `AUTODIAGNOSTICO: 5/5 OK`.
-4. Si algo falla, recuperar `/data/DCM1DM/dcm1dm.log` y `/data/DCM1DM/dcm1dm.log.prev`: en la UI, seccion Archivos, entrar en `/data/DCM1DM`, seleccionar el archivo, opcion copiar y destino en la raiz USB (`/mnt/usb0`). El registro contiene cada etapa de arranque (datos, motor, autodiagnostico, SDL2, entrada) y los errores de descarga.
+4. Si algo falla, recuperar `/data/DCM1DM/dcm1dm.log` (o `/temp0/DCM1DM/dcm1dm.log` si `/data` no se pudo escribir) y su `.prev`: en la UI, seccion Archivos, entrar en `/data/DCM1DM`, seleccionar el archivo, opcion copiar y destino en la raiz USB (`/mnt/usb0`). El registro contiene cada etapa de arranque (datos, motor, autodiagnostico, SDL2, entrada) y los errores de descarga. Si el arranque falla antes de la UI, la app muestra una pantalla de error con el detalle y las opciones Reintentar (X) o Salir (O) en lugar de cerrarse.
 
 Controles: D-pad/cruceta navega, X selecciona/confirma, O vuelve/cancela, cuadrado abre opciones de descarga, triangulo abre el teclado, L1/R1 cambian de seccion. En Configuracion los cambios se guardan al momento en `/data/DCM1DM/config.json`.
 

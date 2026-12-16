@@ -9,6 +9,10 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#ifdef __ORBIS__
+#include <orbis/Sysmodule.h>
+#endif
+
 namespace dcm {
 
 std::string dataDir()
@@ -26,9 +30,86 @@ std::string dataDir()
 #endif
 }
 
+std::string fallbackDataDir()
+{
+#ifdef __ORBIS__
+    return "/temp0/DCM1DM";
+#else
+    return "/tmp/dcm1dm";
+#endif
+}
+
 std::string defaultDownloadDir()
 {
     return joinPath(dataDir(), "Downloads");
+}
+
+bool dirWritable(const std::string& path)
+{
+    if (!ensureDir(path))
+        return false;
+    std::string probe = joinPath(path, ".dcm_write_probe.tmp");
+    std::FILE* f = std::fopen(probe.c_str(), "wb");
+    if (f == nullptr)
+        return false;
+    bool ok = std::fputc('1', f) != EOF;
+    if (std::fclose(f) != 0)
+        ok = false;
+    removeFile(probe);
+    return ok;
+}
+
+std::string pickWritableDir(const std::string& preferred, const std::string& fallback, std::string& err)
+{
+    err.clear();
+    if (!preferred.empty() && dirWritable(preferred))
+        return preferred;
+    if (!fallback.empty() && fallback != preferred && dirWritable(fallback)) {
+        err = "no se puede escribir en " + (preferred.empty() ? std::string("(vacio)") : preferred) +
+              "; usando " + fallback;
+        return fallback;
+    }
+    err = "no hay directorio de datos escribible (probado: " +
+          (preferred.empty() ? std::string("(vacio)") : preferred);
+    if (!fallback.empty() && fallback != preferred)
+        err += ", " + fallback;
+    err += ")";
+    return std::string();
+}
+
+bool prepareVideoSubsystem(std::string& err)
+{
+    err.clear();
+#ifdef __ORBIS__
+    // El libSDL2.a de OpenOrbis llama a sceUserService/scePad/sceAudioOut sin cargar
+    // sus modulos; los stubs quedan sin resolver y la consola cierra la app (CE-34878-0).
+    // Se cargan aqui antes de SDL_Init, igual que hace el fork SDL2 ps4 de PacBrew.
+    struct Module {
+        OrbisSysModuleInternal id;
+        const char* name;
+    };
+    static const Module kModules[] = {
+        { ORBIS_SYSMODULE_INTERNAL_SYSTEM_SERVICE, "SYSTEM_SERVICE" },
+        { ORBIS_SYSMODULE_INTERNAL_USER_SERVICE, "USER_SERVICE" },
+        { ORBIS_SYSMODULE_INTERNAL_PAD, "PAD" },
+        { ORBIS_SYSMODULE_INTERNAL_AUDIOOUT, "AUDIOOUT" },
+    };
+    bool ok = true;
+    for (const Module& m : kModules) {
+        int32_t rc = static_cast<int32_t>(sceSysmoduleLoadModuleInternal(m.id));
+        if (rc < 0) {
+            ok = false;
+            char buf[96];
+            std::snprintf(buf, sizeof(buf), "%s=0x%08X", m.name, static_cast<uint32_t>(rc));
+            if (!err.empty())
+                err += "; ";
+            err += buf;
+        }
+    }
+    return ok;
+#else
+    return true;
+#endif
 }
 
 uint64_t nowUnix()

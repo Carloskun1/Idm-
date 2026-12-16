@@ -1055,7 +1055,19 @@ bool DownloadEngine::init(const std::string& dbPath, const Config& cfgIn, std::s
     }
     im->inited = true;
     im->stop.store(false);
-    im->scheduler = std::thread([im]() { im->schedulerLoop(); });
+    try {
+        im->scheduler = std::thread([im]() { im->schedulerLoop(); });
+    } catch (const std::exception& e) {
+        err = std::string("no se pudo crear el hilo del planificador: ") + e.what();
+        delete im;
+        httpGlobalShutdown();
+        return false;
+    } catch (...) {
+        err = "no se pudo crear el hilo del planificador";
+        delete im;
+        httpGlobalShutdown();
+        return false;
+    }
     impl_ = im;
     return true;
 }

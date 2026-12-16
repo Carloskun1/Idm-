@@ -6,7 +6,11 @@
 namespace dcm {
 
 std::string dataDir();
+std::string fallbackDataDir();
 std::string defaultDownloadDir();
+bool dirWritable(const std::string& path);
+std::string pickWritableDir(const std::string& preferred, const std::string& fallback, std::string& err);
+bool prepareVideoSubsystem(std::string& err);
 uint64_t nowUnix();
 uint64_t monotonicMs();
 void sleepMs(int ms);
