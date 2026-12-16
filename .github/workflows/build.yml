@@ -1,0 +1,109 @@
+name: Build PS4 PKG
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DCM_PS4_HOME: ${{ github.workspace }}/.ci-ps4
+
+jobs:
+  tests:
+    name: Tests host del motor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ curl openssl python3 ca-certificates
+
+      - name: Tests host del motor
+        run: |
+          set -o pipefail
+          ./scripts/test_engine.sh 2>&1 | tee test-engine.log
+
+      - name: Publicar log de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DCM1DM-Fase9-tests-log
+          path: test-engine.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  build:
+    name: Compilar PKG PS4
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang-18 lld-18 cmake curl openssl ca-certificates
+
+      - name: Cache de toolchain OpenOrbis
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.DCM_PS4_HOME }}
+          key: ps4-toolchain-v0.5.4-llvm18-${{ runner.os }}
+
+      - name: Preparar toolchain OpenOrbis
+        run: |
+          set -o pipefail
+          ./scripts/setup_toolchain.sh 2>&1 | tee setup-toolchain.log
+
+      - name: Compilar PKG
+        run: |
+          set -o pipefail
+          ./scripts/build.sh 2>&1 | tee build-ps4.log
+
+      - name: Verificar artefactos
+        run: |
+          set -euo pipefail
+          test -s dist/DCM1DM-Fase9.pkg
+          test -s build/pkg/eboot.bin
+          test -s build/dcm1dm.elf
+          test -s build/pkg/sce_sys/param.sfo
+          head -c 4 dist/DCM1DM-Fase9.pkg | od -An -tx1 | grep -q '7f 43 4e 54'
+          file build/dcm1dm.elf
+          ls -l dist/DCM1DM-Fase9.pkg build/pkg/eboot.bin build/dcm1dm.elf
+          sha256sum dist/DCM1DM-Fase9.pkg build/pkg/eboot.bin build/dcm1dm.elf > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Subir PKG y artefactos
+        uses: actions/upload-artifact@v4
+        with:
+          name: DCM1DM-Fase9
+          path: |
+            dist/DCM1DM-Fase9.pkg
+            build/pkg/eboot.bin
+            build/dcm1dm.elf
+            build/pkg/sce_sys/param.sfo
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar logs de compilacion
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DCM1DM-Fase9-build-logs
+          path: |
+            setup-toolchain.log
+            build-ps4.log
+          if-no-files-found: warn
+          retention-days: 14
