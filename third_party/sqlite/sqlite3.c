@@ -162,8 +162,14 @@
 /* This is not VxWorks. */
 #define OS_VXWORKS 0
 #define HAVE_FCHOWN 1
-#define HAVE_READLINK 1
-#define HAVE_LSTAT 1
+#if !defined(__ORBIS__)
+/* PS4 (Orbis) libc implements lstat()/readlink() as ENOSYS stubs, which makes
+** the unix VFS fail path canonicalization with SQLITE_CANTOPEN. PS4 paths are
+** absolute and have no symlinks, so leave HAVE_READLINK/HAVE_LSTAT undefined
+** and let SQLite use plain path normalization (mkFullPathname). */
+#  define HAVE_READLINK 1
+#  define HAVE_LSTAT 1
+#endif
 #endif /* defined(_WRS_KERNEL) */
 
 /************** End of vxworks.h *********************************************/

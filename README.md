@@ -3,7 +3,7 @@
 Port/adaptacion homebrew de 1DM+ para PlayStation 4.
 Desarrollador y creditos: **DCM**.
 
-Estado actual: **Fases 7, 8 y 9** - CI con artefacto PKG, diagnostico para PS4 y correcciones/optimizacion (version 0.92: arranque seguro, carga de modulos del sistema y respaldo `/temp0`).
+Estado actual: **Fases 7, 8 y 9** - CI con artefacto PKG, diagnostico para PS4 y correcciones/optimizacion (version 0.93: base de datos SQLite operativa en PS4 sin `lstat`/`readlink`, y version 0.92: arranque seguro, carga de modulos del sistema y respaldo `/temp0`).
 
 Reconstruccion propia en C/C++ basada en la funcionalidad documentada del APK de referencia. No incluye codigo, parches ni recursos graficos del APK MOD original.
 
@@ -102,6 +102,6 @@ Lista de comprobacion en consola: arranque y autodiagnostico; video 1080p y mand
 ## Correcciones Fase 9
 
 - Pausa visible de inmediato (estado `Paused` en la vista sin esperar al hilo de descarga) y reanudacion inmediata; las tareas terminadas se eliminan del mapa de tareas bajo el mismo mutex, evitando condiciones de carrera al reanudar o relanzar el mismo ID.
-- SQLite con `journal_mode=WAL`, `synchronous=NORMAL` y `busy_timeout=5000` para reducir bloqueos entre la UI y el motor.
+- SQLite con `journal_mode=WAL`, `synchronous=NORMAL` y `busy_timeout=5000` para reducir bloqueos entre la UI y el motor. En PS4 (`__ORBIS__`) se usa `journal_mode=DELETE` y `temp_store=MEMORY`, y se omite `lstat`/`readlink` en el VFS de SQLite porque la libc de Orbis los implementa como stubs `ENOSYS` (causaban `unable to open database file`).
 - El scheduler ya no retiene el mutex mientras escribe el progreso en SQLite (se persiste fuera del bloqueo cada segundo).
 - Registro persistente con rotacion y autodiagnostico al arrancar; pruebas nuevas del log, del autodiagnostico y de la pausa/reanudacion inmediata.

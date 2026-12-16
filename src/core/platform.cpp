@@ -171,6 +171,15 @@ bool fileExists(const std::string& path)
     return stat(path.c_str(), &st) == 0;
 }
 
+bool pathStat(const std::string& path, struct stat* st)
+{
+#ifdef __ORBIS__
+    return stat(path.c_str(), st) == 0;
+#else
+    return lstat(path.c_str(), st) == 0;
+#endif
+}
+
 int64_t fileSize(const std::string& path)
 {
     struct stat st;

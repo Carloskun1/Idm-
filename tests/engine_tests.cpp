@@ -929,6 +929,11 @@ static void testPlatformStartupHelpers()
     CHECK(!ensureDir(blocked));
     CHECK(!dirWritable(blocked));
 
+    struct stat st;
+    CHECK(pathStat(blocker, &st));
+    CHECK(S_ISREG(st.st_mode));
+    CHECK(!pathStat(joinPath(base, "no_existe"), &st));
+
     std::string e;
     std::string picked = pickWritableDir(nested, joinPath(base, "fallback"), e);
     CHECK(picked == nested);

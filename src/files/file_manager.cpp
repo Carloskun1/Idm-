@@ -34,7 +34,7 @@ bool entryLess(const FileEntry& a, const FileEntry& b)
 bool removeRecursive(const std::string& path, std::string& err)
 {
     struct stat st;
-    if (lstat(path.c_str(), &st) != 0) {
+    if (!pathStat(path, &st)) {
         if (errno == ENOENT)
             return true;
         err = "no se pudo acceder a " + path;

@@ -84,8 +84,13 @@ bool DownloadStore::open(const std::string& dbPath, std::string& err)
         return false;
     }
     sqlite3_busy_timeout(db_, 5000);
+#ifdef __ORBIS__
+    sqlite3_exec(db_, "PRAGMA journal_mode=DELETE;", nullptr, nullptr, nullptr);
+#else
     sqlite3_exec(db_, "PRAGMA journal_mode=WAL;", nullptr, nullptr, nullptr);
+#endif
     sqlite3_exec(db_, "PRAGMA synchronous=NORMAL;", nullptr, nullptr, nullptr);
+    sqlite3_exec(db_, "PRAGMA temp_store=MEMORY;", nullptr, nullptr, nullptr);
     const char* schema =
         "PRAGMA foreign_keys = ON;"
         "CREATE TABLE IF NOT EXISTS downloads ("

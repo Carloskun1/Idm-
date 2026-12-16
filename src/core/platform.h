@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string>
+#include <sys/stat.h>
 
 namespace dcm {
 
@@ -16,6 +17,7 @@ uint64_t monotonicMs();
 void sleepMs(int ms);
 bool ensureDir(const std::string& path);
 bool fileExists(const std::string& path);
+bool pathStat(const std::string& path, struct stat* st);
 int64_t fileSize(const std::string& path);
 bool removeFile(const std::string& path);
 std::string joinPath(const std::string& a, const std::string& b);
