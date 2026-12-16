@@ -12,8 +12,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Metadatos del PKG. Desarrollador y creditos: DCM.
 set(DCM_TITLE "DCM 1DM+")
 set(DCM_VERSION "0.90")
-set(DCM_TITLE_ID "DCM1DM001")
-set(DCM_CONTENT_ID "IV0000-DCM1DM001_00-DCM1DMPLUS000000")
+set(DCM_TITLE_ID "DCMX00001")
+set(DCM_CONTENT_ID "IV0000-DCMX00001_00-DCM1DMPLUS000000")
 
 string(LENGTH "${DCM_TITLE_ID}" _title_id_len)
 string(LENGTH "${DCM_CONTENT_ID}" _content_id_len)
@@ -77,7 +77,7 @@ add_custom_command(
     OUTPUT "${PS4_SFO}"
     COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_new "${PS4_SFO}"
     COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_setentry "${PS4_SFO}" APP_TYPE --type Integer --maxsize 4 --value 1
-    COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_setentry "${PS4_SFO}" APP_VER --type Utf8 --maxsize 8 --value "${DCM_VERSION}"
+    COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_setentry "${PS4_SFO}" APP_VER --type Utf8 --maxsize 8 --value "01.00"
     COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_setentry "${PS4_SFO}" ATTRIBUTE --type Integer --maxsize 4 --value 0
     COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_setentry "${PS4_SFO}" CATEGORY --type Utf8 --maxsize 4 --value "gd"
     COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_setentry "${PS4_SFO}" CONTENT_ID --type Utf8 --maxsize 48 --value "${DCM_CONTENT_ID}"
@@ -85,7 +85,7 @@ add_custom_command(
     COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_setentry "${PS4_SFO}" SYSTEM_VER --type Integer --maxsize 4 --value 0
     COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_setentry "${PS4_SFO}" TITLE --type Utf8 --maxsize 128 --value "${DCM_TITLE}"
     COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_setentry "${PS4_SFO}" TITLE_ID --type Utf8 --maxsize 12 --value "${DCM_TITLE_ID}"
-    COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_setentry "${PS4_SFO}" VERSION --type Utf8 --maxsize 8 --value "${DCM_VERSION}"
+    COMMAND "${PS4_TOOLCHAIN_BIN}/PkgTool.Core" sfo_setentry "${PS4_SFO}" VERSION --type Utf8 --maxsize 8 --value "01.00"
     COMMENT "Generando sce_sys/param.sfo"
     VERBATIM
 )

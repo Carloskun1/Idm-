@@ -65,7 +65,7 @@ Genera un certificado TLS autofirmado, arranca `tests/test_server.py` y ejecuta 
 
 Salidas:
 
-- `dist/DCM1DM-Fase9.pkg` - PKG instalable (Content ID `IV0000-DCM1DM001_00-DCM1DMPLUS000000`, version 0.90)
+- `dist/DCM1DM-Fase9.pkg` - PKG instalable (Content ID `IV0000-DCMX00001_00-DCM1DMPLUS000000`, TITLE_ID `DCMX00001`, version SFO 01.00)
 - `build/pkg/eboot.bin` - ejecutable PS4 (FSELF)
 - `build/dcm1dm.elf` - ELF enlazado con `link.x`
 

@@ -27,7 +27,7 @@ cmake -S "$ROOT_DIR" -B "$BUILD_DIR" \
 
 cmake --build "$BUILD_DIR" --target pkg -j"$(nproc)"
 
-PKG="$BUILD_DIR/pkg/IV0000-DCM1DM001_00-DCM1DMPLUS000000.pkg"
+PKG="$BUILD_DIR/pkg/IV0000-DCMX00001_00-DCM1DMPLUS000000.pkg"
 if [ ! -f "$PKG" ]; then
     echo "No se genero el PKG esperado: $PKG" >&2
     exit 1
